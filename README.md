@@ -1,4 +1,4 @@
-# 8-wall-face-detection
+# 8th-wall-aframe-face-detection
 
 這是一個使用 8th Wall / A-Frame 的臉部追蹤 WebAR 範例專案。
 
