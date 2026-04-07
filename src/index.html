@@ -1,67 +1,148 @@
 <!doctype html>
 <html>
+  <head>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
 
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Face detection example</title>
+    <script
+      crossorigin="anonymous"
+      src="../external/scripts/8frame-1.5.0.min.js"
+    ></script>
+    <script
+      crossorigin="anonymous"
+      src="../external/xrextras/xrextras.js"
+    ></script>
+    <script
+      crossorigin="anonymous"
+      src="../external/landing-page/landing-page.js"
+    ></script>
+    <script
+      crossorigin="anonymous"
+      src="../external/xr/xr.js"
+      async="true"
+      data-preload-chunks="face"
+    ></script>
 
-  <title>Face detection example</title>
-  <script crossorigin="anonymous" src="../external/scripts/8frame-1.5.0.min.js"></script>
-  <script crossorigin="anonymous" src="../external/xrextras/xrextras.js"></script>
-  <script crossorigin="anonymous" src="../external/landing-page/landing-page.js"></script>
-  <script crossorigin="anonymous" src="../external/xr/xr.js" async="true" data-preload-chunks="face"></script>
+    <!-- Use "8thwall:" meta tags to hook into 8th Wall's build process and developer tools. -->
+    <meta name="8thwall:renderer" content="aframe:1.5.0" />
+    <meta name="8thwall:package" content="@8thwall.xrextras" />
+    <meta name="8thwall:package" content="@8thwall.landing-page" />
+  </head>
 
-  <!-- Use "8thwall:" meta tags to hook into 8th Wall's build process and developer tools. -->
-  <meta name="8thwall:renderer" content="aframe:1.5.0" />
-  <meta name="8thwall:package" content="@8thwall.xrextras" />
-  <meta name="8thwall:package" content="@8thwall.landing-page" />
-</head>
+  <body>
+    <a-scene
+      landing-page
+      xrextras-loading
+      xrextras-runtime-error
+      xrface="allowedDevices: any; cameraDirection: back; mirroredDisplay: true"
+    >
+      <!-- 3D models, images, videos -->
+      <a-assets>
+        <a-asset-item
+          id="head-occluder"
+          src="./assets/head-occluder.glb"
+        ></a-asset-item>
+      </a-assets>
 
-<body>
+      <!-- face mesh -->
+      <xrextras-resource
+        id="face-texture"
+        src="./assets/face-alpha.png"
+      ></xrextras-resource>
+      <xrextras-resource id="face-alpha" src="./assets/face-alpha.png">
+      </xrextras-resource>
+      <xrextras-basic-material
+        id="face-mesh"
+        tex="#face-texture"
+        alpha="#face-alpha"
+        opacity="0.9"
+      ></xrextras-basic-material>
 
-<a-scene
-  landing-page
-  xrextras-loading
-  xrextras-runtime-error
-  xrface="allowedDevices: any; cameraDirection: front; mirroredDisplay: true">
-  <!-- 3D models, images, videos -->
-  <a-assets>
-    <a-asset-item id="head-occluder" src="./assets/head-occluder.glb"></a-asset-item>
-  </a-assets>
+      <!-- media recorder -->
+      <xrextras-capture-button></xrextras-capture-button>
+      <xrextras-capture-preview></xrextras-capture-preview>
 
-  <!-- face mesh -->
-  <xrextras-resource id="face-texture" src="./assets/face-alpha.png"></xrextras-resource>
-  <xrextras-resource id="face-alpha" src="./assets/face-alpha.png"> </xrextras-resource>
-  <xrextras-basic-material
-    id="face-mesh"
-    tex="#face-texture"
-    alpha="#face-alpha"
-    opacity="0.9"></xrextras-basic-material>
+      <a-camera
+        look-controls="enabled: false"
+        wasd-controls="enabled: false"
+        position="0 2 0"
+      ></a-camera>
 
-  <!-- media recorder -->
-  <xrextras-capture-button></xrextras-capture-button>
-  <xrextras-capture-preview></xrextras-capture-preview>
+      <!-- content anchored to face -->
+      <xrextras-faceanchor>
+        <a-entity
+          gltf-model="#head-occluder"
+          position="0 0 0.03"
+          xrextras-hider-material
+        ></a-entity>
 
-  <a-camera
-    look-controls="enabled: false"
-    wasd-controls="enabled: false"
-    position="0 2 0"></a-camera>
+        <!-- 全臉 -->
+        <!-- <xrextras-face-mesh material-resource="#face-mesh"></xrextras-face-mesh> -->
 
-  <!-- content anchored to face -->
-  <xrextras-faceanchor>
-    <a-entity gltf-model="#head-occluder" position="0 0 0.03" xrextras-hider-material></a-entity>
+        <!-- 額頭 -->
+        <xrextras-face-attachment point="forehead">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
 
-    <xrextras-face-mesh material-resource="#face-mesh"></xrextras-face-mesh>
+        <!-- 鼻子(會在鼻樑上) -->
+        <xrextras-face-attachment point="nose">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
 
-    <xrextras-face-attachment point="forehead">
-      <a-sphere radius="0.1"></a-sphere>
-    </xrextras-face-attachment>
-  </xrextras-faceanchor>
+        <!-- 臉頰 -->
+        <xrextras-face-attachment point="chin">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
 
-  <a-light type="directional" target="#face" position="0 1.8 3" intensity="0.8"></a-light>
-  <a-light type="ambient" intensity="0.8"></a-light>
-</a-scene>
+        <!-- 左耳 -->
+        <xrextras-face-attachment point="leftEar">
+          <a-sphere radius="0.05" position="0 -0.3 0.05" color="gold">
+          </a-sphere>
+        </xrextras-face-attachment>
 
-</body>
+        <!-- 右耳 -->
+        <xrextras-face-attachment point="rightEar">
+          <a-sphere radius="0.05" position="0 -0.3 0.05" color="gold">
+          </a-sphere>
+        </xrextras-face-attachment>
 
+        <!-- 左臉頰 -->
+        <xrextras-face-attachment point="leftCheek">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
+
+        <!-- 右臉頰 -->
+        <xrextras-face-attachment point="rightCheek">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
+
+        <!-- 左眼 -->
+        <xrextras-face-attachment point="leftEye">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
+
+        <!-- 右眼 -->
+        <xrextras-face-attachment point="rightEye">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
+
+        <!-- 嘴巴 -->
+        <xrextras-face-attachment point="mouth">
+          <a-sphere radius="0.1"></a-sphere>
+        </xrextras-face-attachment>
+      </xrextras-faceanchor>
+
+      <a-light
+        type="directional"
+        target="#face"
+        position="0 1.8 3"
+        intensity="0.8"
+      ></a-light>
+      <a-light type="ambient" intensity="0.8"></a-light>
+    </a-scene>
+  </body>
 </html>
